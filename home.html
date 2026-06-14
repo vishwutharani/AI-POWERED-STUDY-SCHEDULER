@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Study Scheduler - Home</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Optional inline style to space the buttons nicely -->
+  <style>
+    .action-buttons {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      margin-top: 30px;
+    }
+    .btn {
+      padding: 12px 30px;
+      font-size: 1.2rem;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      font-weight: 600;
+    }
+    .btn-login {
+      background: #3b82f6;
+      color: white;
+    }
+    .btn-login:hover {
+      background: #2563eb;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+    .btn-dashboard {
+      background: #fbbf24;
+      color: #1e3a8a;
+    }
+    .btn-dashboard:hover {
+      background: #f59e0b;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Welcome to AI Study Scheduler 🤖📚</h1>
+</header>
+
+<main class="home-main">
+  <section class="intro-card card">
+    <h2>About This Project</h2>
+    <p>
+      AI Study Scheduler is your <strong>personal study assistant</strong>!  
+      Organize your day, track progress, and get inspired with <strong>quotes</strong> — all in one place.
+    </p>
+  </section>
+
+  <section class="features-card card">
+    <h2>Features 🌟</h2>
+    <ul>
+      <li>📝 <strong>Journal:</strong> Write and track your study notes easily.</li>
+      <li>📅 <strong>Timetable:</strong> Normal & Exam schedules with toggle.</li>
+      <li>⏰ <strong>Reminders:</strong> Never miss your tasks or breaks.</li>
+      <li>📌 <strong>Scheduler:</strong> Plan your study sessions dynamically.</li>
+      <li>🧪 <strong>Tests:</strong> Keep track of upcoming exams.</li>
+      <li>💡 <strong>Quotes:</strong> Motivational quotes slide down every 10 mins.</li>
+      <li>🌙 <strong>Dark/Light Mode:</strong> Switch between themes for comfort.</li>
+      <li>📊 <strong>Progress Bars:</strong> Track your daily study goals visually.</li>
+      <li>✨ <strong>Animations & Floating Shapes:</strong> Modern UI with smooth transitions.</li>
+    </ul>
+  </section>
+
+  <!-- Action Buttons: Login and Dashboard -->
+  <div class="action-buttons">
+    <button id="login-btn" class="btn btn-login" onclick="window.location.href='login.html'">🔐 Login</button>
+    /
+  </div>
+</main>
+
+<script>
+  // Reminder functionality (unchanged)
+  const bellSound = new Audio("https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg");
+
+  function checkReminders() {
+    fetch("http://localhost:5000/api/reminder")
+      .then(res => res.json())
+      .then(data => {
+        const now = new Date();
+        data.forEach(reminder => {
+          const reminderTime = new Date(reminder.date + " " + reminder.time);
+          if (
+            now.getFullYear() === reminderTime.getFullYear() &&
+            now.getMonth() === reminderTime.getMonth() &&
+            now.getDate() === reminderTime.getDate() &&
+            now.getHours() === reminderTime.getHours() &&
+            now.getMinutes() === reminderTime.getMinutes()
+          ) {
+            bellSound.play();
+            alert(`⏰ Reminder: ${reminder.title} at ${reminder.time}`);
+          }
+        });
+      })
+      .catch(err => console.log("Reminder fetch error:", err));
+  }
+
+  setInterval(checkReminders, 60000);
+  checkReminders();
+</script>
+
+</body>
+</html>

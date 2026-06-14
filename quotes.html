@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quotes</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="navbar">
+  <button onclick="window.location.href='index.html'">🏠 Dashboard</button>
+  <button onclick="window.location.href='journal.html'">📔 Journal</button>
+  <button onclick="window.location.href='timetable.html'">🗓 Timetable</button>
+  <button onclick="window.location.href='reminders.html'">⏰ Reminders</button>
+  <button onclick="window.location.href='reports.html'">📊 Reports</button>
+  <button onclick="window.location.href='tests.html'">⏳ Tests</button>
+  <button onclick="window.location.href='quotes.html'">💬 Quotes</button>
+  <button id="theme-toggle" style="margin-left:auto;">🌙</button>
+</nav>
+
+<main>
+  <h1>💬 Quotes</h1>
+  <button class="action-btn" onclick="openQuoteModal()">➕ Add Quote</button>
+  <div id="quotes-container" class="cards-container"></div>
+</main>
+
+<!-- Modal -->
+<div id="quote-modal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeQuoteModal()">&times;</span>
+    <h2>Add Quote</h2>
+    <input type="text" id="quote-text" placeholder="Quote">
+    <input type="text" id="quote-author" placeholder="Author">
+    <button class="action-btn" onclick="saveQuote()">Save</button>
+  </div>
+</div>
+
+<div id="quote-popup"></div>
+<script src="script.js">
+  const bellSound = new Audio("https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg");
+
+// Function to check reminders
+function checkReminders() {
+    fetch("http://localhost:5000/api/reminder")
+    .then(res => res.json())
+    .then(data => {
+        const now = new Date();
+        data.forEach(reminder => {
+            const reminderTime = new Date(reminder.date + " " + reminder.time);
+            if (
+                now.getFullYear() === reminderTime.getFullYear() &&
+                now.getMonth() === reminderTime.getMonth() &&
+                now.getDate() === reminderTime.getDate() &&
+                now.getHours() === reminderTime.getHours() &&
+                now.getMinutes() === reminderTime.getMinutes()
+            ) {
+                bellSound.play(); // Play alert sound
+                alert(`⏰ Reminder: ${reminder.title} at ${reminder.time}`);
+            }
+        });
+    })
+    .catch(err => console.log("Reminder fetch error:", err));
+}
+
+// Check every minute
+setInterval(checkReminders, 60000);
+
+// Optional: Check immediately on page load
+checkReminders();
+</script>
+</body>
+</html>

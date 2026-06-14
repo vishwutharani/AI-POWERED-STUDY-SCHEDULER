@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>📊 Study Reports (Full Calendar)</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+/* Add any other element styles you need */
+:root{
+  --primary:#1E90FF;
+  --light:#E3F2FD;
+}
+
+body{
+  font-family:Roboto;
+  background:linear-gradient(135deg,#f0f4f8,#ffffff);
+  margin:0;
+}
+
+.container{
+  padding:30px 50px;
+}
+
+h1{
+  text-align:center;
+  color:var(--primary);
+}
+
+/* Add Task Bar */
+.add-task-bar{
+  display:flex;
+  justify-content:center;
+  margin-bottom:30px;
+  gap:10px;
+}
+.add-task-bar input{
+  padding:10px;
+  width:300px;
+  border-radius:5px;
+  border:1px solid #ccc;
+}
+.add-task-bar button{
+  padding:10px 15px;
+  background:var(--primary);
+  color:white;
+  border:none;
+  border-radius:5px;
+  cursor:pointer;
+}
+
+/* cards */
+.cards{
+  display:flex;
+  justify-content:space-around;
+  margin-bottom:30px;
+  flex-wrap:wrap;
+}
+
+.card{
+  flex:1 1 28%;
+  background:var(--light);
+  margin:10px;
+  padding:20px;
+  border-radius:10px;
+  text-align:center;
+  box-shadow:0 4px 12px rgba(0,0,0,0.08);
+  cursor:pointer;
+}
+
+.card span{
+  display:block;
+  margin-top:10px;
+  font-size:26px;
+  font-weight:bold;
+  color:var(--primary);
+}
+
+/* unified task list */
+.task-list-box{
+  max-width:600px;
+  margin:20px auto;
+  background:#fff;
+  border-radius:10px;
+  padding:20px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.1);
+}
+
+.task-list-box h3{
+  cursor:pointer;
+  color:var(--primary);
+  margin-bottom:10px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.task-list-box ul{
+  list-style:none;
+  padding-left:0;
+  display:block;
+  margin-bottom:15px;
+}
+
+.task-item{
+  cursor:pointer;
+  padding:8px 12px;
+  border-bottom:1px solid #f0f0f0;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  transition:background 0.2s;
+}
+.task-item:hover{
+  background:#f9f9f9;
+}
+.task-item .status-symbol{
+  font-size:1.2rem;
+  width:24px;
+  text-align:center;
+}
+.task-item .task-subject{
+  flex:1;
+}
+.task-item .edit-icon{
+  opacity:0.3;
+  font-size:0.9rem;
+  transition:opacity 0.2s;
+}
+.task-item:hover .edit-icon{
+  opacity:1;
+}
+
+/* charts container */
+.chart-row{
+  display:flex;
+  justify-content:center;
+  gap:40px;
+  flex-wrap:wrap;
+  margin-top:30px;
+}
+
+.chart-box{
+  width:300px;
+  height:240px;
+  background:#fff;
+  padding:20px;
+  border-radius:10px;
+  box-shadow:0 4px 15px rgba(0,0,0,0.05);
+}
+
+/* emoji */
+.mood-section{
+  text-align:center;
+  margin-top:20px;
+}
+
+.mood-emoji{
+  font-size:36px;
+  margin:10px;
+  cursor:pointer;
+  transition:transform 0.2s;
+}
+.mood-emoji:hover{
+  transform:scale(1.2);
+}
+
+/* full calendar */
+.calendar-container{
+  margin-top:50px;
+  text-align:center;
+  background:#fff;
+  border-radius:12px;
+  padding:20px;
+  box-shadow:0 4px 15px rgba(0,0,0,0.05);
+}
+
+.calendar-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:15px;
+}
+.calendar-header button{
+  background:var(--primary);
+  color:white;
+  border:none;
+  border-radius:20px;
+  padding:5px 15px;
+  cursor:pointer;
+  font-size:1rem;
+}
+.calendar-header button:hover{
+  background:#0077ea;
+}
+.calendar-header span{
+  font-size:1.3rem;
+  font-weight:500;
+  color:var(--primary);
+}
+
+.weekdays{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  font-weight:bold;
+  margin-bottom:5px;
+  color:#555;
+}
+
+.calendar-grid{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:4px;
+}
+
+.day{
+  aspect-ratio:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#f0f0f0;
+  border-radius:6px;
+  cursor:pointer;
+  font-size:14px;
+  transition:0.1s;
+  position:relative;
+}
+.day:hover{
+  transform:scale(1.05);
+  box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+.day.empty{
+  background:transparent;
+  cursor:default;
+}
+.day.empty:hover{
+  transform:none;
+  box-shadow:none;
+}
+.day.has-mood{
+  font-weight:bold;
+  color:#000;
+}
+.day .mood-emoji-small{
+  font-size:16px;
+  margin-left:2px;
+}
+
+/* mood selector popup */
+.mood-popup{
+  display:none;
+  position:fixed;
+  top:50%;
+  left:50%;
+  transform:translate(-50%, -50%);
+  background:white;
+  border-radius:16px;
+  padding:20px;
+  box-shadow:0 20px 40px rgba(0,0,0,0.2);
+  z-index:1000;
+  border:1px solid #ddd;
+}
+.mood-popup.active{
+  display:block;
+}
+.mood-popup h3{
+  margin-top:0;
+  color:var(--primary);
+}
+.mood-options{
+  display:flex;
+  gap:15px;
+  justify-content:center;
+  margin:20px 0;
+}
+.mood-option{
+  font-size:40px;
+  cursor:pointer;
+  transition:transform 0.2s;
+}
+.mood-option:hover{
+  transform:scale(1.3);
+}
+.close-popup{
+  background:var(--primary);
+  color:white;
+  border:none;
+  padding:8px 16px;
+  border-radius:20px;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>📊 My Study Reports</h1>
+
+<!-- Add Task -->
+<div class="add-task-bar">
+  <input type="text" id="newTaskInput" placeholder="Enter new task">
+  <button onclick="addTask()">Add Task</button>
+</div>
+
+<!-- cards -->
+<div class="cards">
+  <div class="card" onclick="toggleTaskList()">Completed ✅<span id="completed">0</span></div>
+  <div class="card" onclick="toggleTaskList()">Pending ⏳<span id="pending">0</span></div>
+  <div class="card">Total Tasks<span id="total">0</span></div>
+</div>
+
+<!-- Unified task list -->
+<div class="task-list-box">
+  <h3 onclick="toggleTaskList()">
+    <span>📋 All Tasks</span>
+    <span style="font-size:0.9rem; color:#666;">(click to hide/show • double‑click task to edit)</span>
+  </h3>
+  <ul id="allTasksList"></ul>
+</div>
+
+<!-- emoji summary -->
+<div class="mood-section">
+  <h2>😃 Mood Summary</h2>
+  <div id="moodEmojis"></div>
+</div>
+
+<!-- charts -->
+<div class="chart-row">
+  <div class="chart-box">
+    <canvas id="taskChart"></canvas>
+  </div>
+  <div class="chart-box">
+    <canvas id="moodChart"></canvas>
+  </div>
+</div>
+
+<!-- Full Calendar -->
+<div class="calendar-container">
+  <div class="calendar-header">
+    <button id="prevMonthBtn">◀ Prev</button>
+    <span id="currentMonthYear"></span>
+    <button id="nextMonthBtn">Next ▶</button>
+  </div>
+  <div class="weekdays">
+    <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+  </div>
+  <div id="calendarGrid" class="calendar-grid"></div>
+</div>
+
+</div>
+
+<!-- Mood selector popup -->
+<div id="moodPopup" class="mood-popup">
+  <h3 id="popupDate"></h3>
+  <div class="mood-options">
+    <span class="mood-option" data-mood="happy">😃</span>
+    <span class="mood-option" data-mood="sad">😢</span>
+    <span class="mood-option" data-mood="neutral">😐</span>
+    <span class="mood-option" data-mood="excited">🤩</span>
+    <span class="mood-option" data-mood="angry">😡</span>
+  </div>
+  <button class="close-popup" onclick="closeMoodPopup()">Cancel</button>
+</div>
+
+<script>
+// Global variables
+let taskChartInstance = null;
+let moodChartInstance = null;
+
+let completedTasks = [], pendingTasks = [];
+let moodMap = {}; // date -> mood string
+
+// Emoji mapping
+const emojiMap = { happy:"😃", sad:"😢", neutral:"😐", excited:"🤩", angry:"😡" };
+const moodColors = { happy:"#FFEB3B", sad:"#F48FB1", neutral:"#CE93D8", excited:"#FFB74D", angry:"#E57373" };
+
+// Calendar state
+let currentDisplayDate = new Date(); // the month being displayed
+
+// Mood popup state
+let currentSelectedDate = null;
+
+// ------------------
+// Fetch Reports
+// ------------------
+function fetchReports(){
+  fetch("http://localhost:5000/api/reports/")
+  .then(res => {
+    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+    return res.json();
+  })
+  .then(data => {
+    // Build mood map from calendar data
+    moodMap = {};
+    (data.mood_calendar || []).forEach(entry => {
+      moodMap[entry.date] = entry.mood;
+    });
+
+    document.getElementById("total").innerText = data.total_tasks;
+    document.getElementById("completed").innerText = data.completed_tasks.length;
+    document.getElementById("pending").innerText = data.pending_tasks.length;
+
+    completedTasks = data.completed_tasks;
+    pendingTasks = data.pending_tasks;
+
+    displayAllTasks();
+
+    // Mood emojis summary
+    const moodDiv = document.getElementById("moodEmojis");
+    moodDiv.innerHTML = "";
+    for(let mood in data.mood_stats){
+      let span = document.createElement("span");
+      span.className = "mood-emoji";
+      span.innerText = emojiMap[mood] || "🙂";
+      span.title = `${mood}: ${data.mood_stats[mood]}`;
+      moodDiv.appendChild(span);
+    }
+
+    // Task chart
+    const taskCtx = document.getElementById("taskChart").getContext("2d");
+    if (taskChartInstance) taskChartInstance.destroy();
+    taskChartInstance = new Chart(taskCtx, {
+      type:"doughnut",
+      data:{
+        labels:["Completed ✅","Pending ⏳"],
+        datasets:[{
+          data:[data.completed_tasks.length, data.pending_tasks.length],
+          backgroundColor:["#FFD700","#FF69B4"]
+        }]
+      },
+      options:{
+        plugins:{
+          legend:{position:"bottom"},
+          title:{display:true, text:"Tasks Completion", color:"#1E90FF", font:{size:16}}
+        },
+        cutout:"60%"
+      }
+    });
+
+    // Mood chart
+    const moodCtx = document.getElementById("moodChart").getContext("2d");
+    if (moodChartInstance) moodChartInstance.destroy();
+    moodChartInstance = new Chart(moodCtx, {
+      type:"bar",
+      data:{
+        labels:Object.keys(data.mood_stats),
+        datasets:[{
+          data:Object.values(data.mood_stats),
+          backgroundColor:Object.keys(data.mood_stats).map(m => moodColors[m] || "#ccc")
+        }]
+      },
+      options:{
+        plugins:{
+          legend:{display:false},
+          title:{display:true, text:"Mood Statistics", color:"#1E90FF", font:{size:16}}
+        },
+        scales:{ y:{ beginAtZero:true, stepSize:1 } }
+      }
+    });
+
+    // Render full calendar
+    renderCalendar();
+  })
+  .catch(err => {
+    console.error('Failed to fetch reports:', err);
+    alert('Could not load reports. Check console or backend connection.');
+  });
+}
+
+// ------------------
+// Render Full Calendar (current month)
+// ------------------
+function renderCalendar(){
+  const year = currentDisplayDate.getFullYear();
+  const month = currentDisplayDate.getMonth();
+
+  // Set header
+  const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  document.getElementById("currentMonthYear").innerText = `${monthNames[month]} ${year}`;
+
+  // Get first day of month (0-6, Sunday=0)
+  const firstDay = new Date(year, month, 1).getDay();
+  // Get last date of month
+  const lastDate = new Date(year, month + 1, 0).getDate();
+
+  const grid = document.getElementById("calendarGrid");
+  grid.innerHTML = "";
+
+  // Fill leading empty cells
+  for (let i = 0; i < firstDay; i++) {
+    const emptyDiv = document.createElement("div");
+    emptyDiv.className = "day empty";
+    grid.appendChild(emptyDiv);
+  }
+
+  // Fill days of month
+  for (let d = 1; d <= lastDate; d++) {
+    const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const mood = moodMap[dateStr];
+
+    const dayDiv = document.createElement("div");
+    dayDiv.className = `day ${mood ? 'has-mood' : ''}`;
+    dayDiv.setAttribute("data-date", dateStr);
+    dayDiv.style.background = mood ? moodColors[mood] : "#f0f0f0";
+    dayDiv.title = mood ? `${dateStr} : ${mood} ${emojiMap[mood]}` : dateStr;
+
+    // Show day number and maybe a small emoji
+    dayDiv.innerHTML = `${d} ${mood ? `<span class="mood-emoji-small">${emojiMap[mood]}</span>` : ''}`;
+
+    dayDiv.addEventListener("click", () => openMoodPopup(dateStr, mood));
+
+    grid.appendChild(dayDiv);
+  }
+}
+
+// ------------------
+// Month Navigation
+// ------------------
+document.getElementById("prevMonthBtn").addEventListener("click", () => {
+  currentDisplayDate.setMonth(currentDisplayDate.getMonth() - 1);
+  renderCalendar();
+});
+document.getElementById("nextMonthBtn").addEventListener("click", () => {
+  currentDisplayDate.setMonth(currentDisplayDate.getMonth() + 1);
+  renderCalendar();
+});
+
+// ------------------
+// Mood Popup Functions
+// ------------------
+function openMoodPopup(date, currentMood){
+  currentSelectedDate = date;
+  document.getElementById("popupDate").innerText = `Select mood for ${date}`;
+  document.getElementById("moodPopup").classList.add("active");
+}
+
+function closeMoodPopup(){
+  document.getElementById("moodPopup").classList.remove("active");
+  currentSelectedDate = null;
+}
+
+// Attach mood option clicks
+document.querySelectorAll('.mood-option').forEach(opt => {
+  opt.addEventListener('click', function(){
+    const newMood = this.getAttribute('data-mood');
+    if (!currentSelectedDate) return;
+
+    // Send update to backend (PATCH /api/mood/)
+    fetch("http://localhost:5000/api/mood/", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ date: currentSelectedDate, mood: newMood })
+    })
+    .then(res => {
+      if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+      closeMoodPopup();
+      fetchReports(); // refresh data and calendar
+    })
+    .catch(err => {
+      console.error('Mood update failed:', err);
+      alert('Could not update mood. Make sure /api/mood/ exists and accepts PATCH with {date, mood}.');
+      closeMoodPopup();
+    });
+  });
+});
+
+// ------------------
+// Display All Tasks (with edit on double-click)
+// ------------------
+function displayAllTasks(){
+  const allList = document.getElementById("allTasksList");
+  allList.innerHTML = "";
+
+  const allTasks = [
+    ...completedTasks.map(t => ({ ...t, status: "completed" })),
+    ...pendingTasks.map(t => ({ ...t, status: "pending" }))
+  ];
+
+  allTasks.sort((a, b) => {
+    const aText = getTaskText(a);
+    const bText = getTaskText(b);
+    if (a.status === b.status) return (aText || '').localeCompare(bText || '');
+    return a.status === 'pending' ? -1 : 1;
+  });
+
+  allTasks.forEach(task => {
+    const taskText = getTaskText(task) || 'Untitled';
+    const taskId = task._id || task.id || taskText;
+
+    const li = document.createElement("li");
+    li.className = "task-item";
+    li.setAttribute("data-id", taskId);
+    li.setAttribute("data-status", task.status);
+    li.setAttribute("data-text", taskText);
+
+    const symbolSpan = document.createElement("span");
+    symbolSpan.className = "status-symbol";
+    symbolSpan.innerText = task.status === "completed" ? "✅" : "⏳";
+
+    const subjectSpan = document.createElement("span");
+    subjectSpan.className = "task-subject";
+    subjectSpan.innerText = taskText;
+
+    const editIcon = document.createElement("span");
+    editIcon.className = "edit-icon";
+    editIcon.innerText = "✏️";
+
+    li.appendChild(symbolSpan);
+    li.appendChild(subjectSpan);
+    li.appendChild(editIcon);
+
+    li.addEventListener("click", (e) => {
+      if (e.target === editIcon) return;
+      toggleTaskStatus(taskId, task.status, taskText);
+    });
+
+    li.addEventListener("dblclick", () => editTask(taskId, taskText));
+
+    allList.appendChild(li);
+  });
+}
+
+function getTaskText(task){
+  const possibleFields = ['subject', 'title', 'name', 'task'];
+  for (let field of possibleFields) {
+    if (task[field] && typeof task[field] === 'string') {
+      return task[field];
+    }
+  }
+  return null;
+}
+
+function toggleTaskStatus(identifier, currentStatus, fallbackSubject){
+  const newStatus = currentStatus === "completed" ? "pending" : "completed";
+  const payload = { subject: fallbackSubject, status: newStatus };
+
+  fetch("http://localhost:5000/api/tasks/", {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  })
+  .then(res => {
+    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+    fetchReports();
+  })
+  .catch(err => {
+    console.error('Toggle failed:', err);
+    alert('Could not update task.');
+  });
+}
+
+// ✅ UPDATED: Edit task using PUT /api/tasks/<task_id>
+function editTask(taskId, oldText){
+  const newText = prompt("Edit task description:", oldText);
+  if (!newText || newText === oldText) return;
+
+  fetch(`http://localhost:5000/api/tasks/${taskId}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ subject: newText })
+  })
+  .then(res => {
+    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+    fetchReports();
+  })
+  .catch(err => {
+    console.error('Edit failed:', err);
+    alert('Could not edit task. Make sure the task ID is valid and the backend supports PUT /api/tasks/<id>.');
+  });
+}
+
+function toggleTaskList(){
+  const list = document.getElementById("allTasksList");
+  list.style.display = list.style.display === "none" ? "block" : "none";
+}
+
+function addTask(){
+  const input = document.getElementById("newTaskInput");
+  const task = input.value.trim();
+  if(!task) return alert("Enter a task!");
+  fetch("http://localhost:5000/api/tasks/", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ subject: task, status: "pending" })
+  })
+  .then(res => {
+    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+    input.value = "";
+    fetchReports();
+  })
+  .catch(err => {
+    console.error('Add task failed:', err);
+    alert('Could not add task. Check backend connection.');
+  });
+}
+
+// ------------------
+// Initial Load
+// ------------------
+fetchReports();
+</script>
+</body>
+</html>

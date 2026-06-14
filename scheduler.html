@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scheduler - AI Study Scheduler</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<h1>Scheduler</h1>
+<nav>
+  <a href="index.html">Dashboard</a>
+  <a href="journal.html">Journal</a>
+  <a href="timetable.html">Timetable</a>
+  <a href="reminders.html">Reminders</a>
+  <a href="tests.html">Tests</a>
+</nav>
+</header>
+
+<main>
+  <h2>Plan Your Study Sessions</h2>
+  <div class="card">
+    <input type="text" id="session-name" placeholder="Session Name" style="width:100%;padding:8px;margin-bottom:8px;">
+    <input type="time" id="session-time" style="width:100%;padding:8px;margin-bottom:8px;">
+    <button id="add-session-btn" style="padding:8px 16px;background:#4f46e5;color:white;border:none;border-radius:6px;cursor:pointer;">Add Session</button>
+  </div>
+
+  <h2>Today's Sessions</h2>
+  <div id="session-list"></div>
+</main>
+
+<footer>&copy; 2026 AI Study Scheduler</footer>
+<script src="script.js">
+  const bellSound = new Audio("https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg");
+
+// Function to check reminders
+function checkReminders() {
+    fetch("http://localhost:5000/api/reminder")
+    .then(res => res.json())
+    .then(data => {
+        const now = new Date();
+        data.forEach(reminder => {
+            const reminderTime = new Date(reminder.date + " " + reminder.time);
+            if (
+                now.getFullYear() === reminderTime.getFullYear() &&
+                now.getMonth() === reminderTime.getMonth() &&
+                now.getDate() === reminderTime.getDate() &&
+                now.getHours() === reminderTime.getHours() &&
+                now.getMinutes() === reminderTime.getMinutes()
+            ) {
+                bellSound.play(); // Play alert sound
+                alert(`⏰ Reminder: ${reminder.title} at ${reminder.time}`);
+            }
+        });
+    })
+    .catch(err => console.log("Reminder fetch error:", err));
+}
+
+// Check every minute
+setInterval(checkReminders, 60000);
+
+// Optional: Check immediately on page load
+checkReminders();
+</script>
+</body>
+</html>

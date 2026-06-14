@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⏳ Countdown Timer (Frontend Storage)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        /* (Keep all your existing CSS – unchanged) */
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Roboto',sans-serif; background:linear-gradient(135deg,#667eea 0%,#764ba2 100%); min-height:100vh; display:flex; justify-content:center; align-items:center; padding:20px; }
+        .countdown-container { max-width:800px; width:100%; background:white; border-radius:20px; box-shadow:0 20px 40px rgba(0,0,0,0.2); overflow:hidden; padding:30px; }
+        h1 { color:#667eea; font-weight:700; margin-bottom:10px; display:flex; align-items:center; gap:10px; }
+        h1 span { font-size:2rem; }
+        .subtitle { color:#666; margin-bottom:30px; font-weight:300; border-left:4px solid #667eea; padding-left:15px; }
+        .add-event { background:#f8f9fa; border-radius:12px; padding:20px; margin-bottom:30px; }
+        .add-event h3 { color:#333; margin-bottom:15px; }
+        .form-group { display:flex; gap:10px; flex-wrap:wrap; }
+        .form-group input { flex:1; padding:12px 15px; border:2px solid #e0e0e0; border-radius:8px; font-size:16px; transition:border-color 0.3s; }
+        .form-group input:focus { outline:none; border-color:#667eea; }
+        .btn { padding:12px 25px; border:none; border-radius:8px; font-size:16px; font-weight:500; cursor:pointer; transition:all 0.3s; display:inline-flex; align-items:center; gap:8px; }
+        .btn-primary { background:#667eea; color:white; }
+        .btn-primary:hover { background:#5a67d8; transform:translateY(-2px); box-shadow:0 4px 10px rgba(102,126,234,0.3); }
+        .btn-danger { background:#f56565; color:white; padding:6px 12px; font-size:14px; }
+        .btn-danger:hover { background:#e53e3e; }
+        .events-list { margin-top:20px; }
+        .event-card { background:#f8f9fa; border-radius:10px; padding:15px; margin-bottom:15px; display:flex; justify-content:space-between; align-items:center; transition:transform 0.2s; }
+        .event-card:hover { transform:translateX(5px); box-shadow:0 2px 10px rgba(0,0,0,0.1); }
+        .event-info h4 { color:#333; margin-bottom:5px; }
+        .countdown-timer { font-size:1.2rem; font-weight:700; color:#667eea; }
+        .countdown-timer.expired { color:#f56565; }
+        .event-actions { display:flex; gap:10px; }
+        .message { margin-top:20px; padding:12px; border-radius:8px; display:none; }
+        .message.success { background:#d4edda; color:#155724; border:1px solid #c3e6cb; display:block; }
+        .message.error { background:#f8d7da; color:#721c24; border:1px solid #f5c6cb; display:block; }
+        .loading { text-align:center; color:#666; padding:20px; }
+        .back-home { margin-top:20px; text-align:right; }
+        .back-home a { color:#667eea; text-decoration:none; font-weight:500; display:inline-flex; align-items:center; gap:5px; }
+        .back-home a:hover { text-decoration:underline; }
+        @media (max-width:600px) { .form-group { flex-direction:column; } .event-card { flex-direction:column; gap:10px; text-align:center; } }
+    </style>
+</head>
+<body>
+    <div class="countdown-container">
+        <h1><span>⏳</span> Countdown Timer</h1>
+        <div class="subtitle">Create and track important events – saved in your browser.</div>
+
+        <div class="add-event">
+            <h3>➕ Add New Event</h3>
+            <div class="form-group">
+                <input type="text" id="eventTitle" placeholder="Event title (e.g., Birthday)" required>
+                <input type="datetime-local" id="eventDateTime" required>
+                <button class="btn btn-primary" onclick="addEvent()"><span>➕</span> Add</button>
+            </div>
+        </div>
+
+        <div id="eventsList" class="events-list"><div class="loading">Loading events...</div></div>
+        <div id="message" class="message"></div>
+        <div class="back-home"><a href="index.html"><span>🏠</span> Back to Home</a></div>
+    </div>
+
+    <script>
+        // ==================== FRONTEND STORAGE VERSION ====================
+        let events = [];
+        let updateInterval = null;
+
+        // Load events from localStorage on startup
+        function loadEvents() {
+            const stored = localStorage.getItem('countdownEvents');
+            if (stored) {
+                try {
+                    events = JSON.parse(stored);
+                } catch (e) {
+                    events = [];
+                }
+            } else {
+                events = [];
+            }
+            renderEvents();
+        }
+
+        // Save events to localStorage
+        function saveEvents() {
+            localStorage.setItem('countdownEvents', JSON.stringify(events));
+        }
+
+        // Helper: safely parse a date string (format "YYYY-MM-DD HH:MM:SS")
+        function parseServerDate(dateStr) {
+            if (!dateStr) return new Date(NaN);
+            let normalized = dateStr.replace('T', ' ');
+            normalized = normalized.split('+')[0].split('Z')[0].trim();
+            const parts = normalized.split(' ');
+            if (parts.length < 2) return new Date(NaN);
+            const [year, month, day] = parts[0].split('-').map(Number);
+            const [hour, minute, second = 0] = parts[1].split(':').map(Number);
+            return new Date(year, month - 1, day, hour, minute, second);
+        }
+
+        function renderEvents() {
+            const container = document.getElementById('eventsList');
+            if (!events || events.length === 0) {
+                container.innerHTML = '<div class="loading">📭 No events yet. Add one above!</div>';
+                return;
+            }
+
+            const now = new Date();
+            let html = '';
+
+            events.forEach(event => {
+                const targetDate = parseServerDate(event.target_date);
+                const isValid = !isNaN(targetDate.getTime());
+                const diffMs = targetDate - now;
+                const expired = diffMs <= 0;
+
+                let timeLeft = '';
+                if (!isValid) {
+                    timeLeft = '❌ Invalid date';
+                } else if (expired) {
+                    timeLeft = '🎉 Event passed!';
+                } else {
+                    const diffSec = Math.floor(diffMs / 1000);
+                    const days = Math.floor(diffSec / 86400);
+                    const hours = Math.floor((diffSec % 86400) / 3600);
+                    const minutes = Math.floor((diffSec % 3600) / 60);
+                    const seconds = diffSec % 60;
+
+                    timeLeft = (days > 0 ? days + 'd ' : '') + 
+                               `${hours}h ${minutes}m ${seconds}s`;
+                }
+
+                html += `
+                    <div class="event-card" data-id="${event._id}">
+                        <div class="event-info">
+                            <h4>${escapeHtml(event.title)}</h4>
+                            <div class="countdown-timer ${expired ? 'expired' : ''}">⏰ ${timeLeft}</div>
+                            <small>Target: ${isValid ? targetDate.toLocaleString() : 'Invalid date'}</small>
+                        </div>
+                        <div class="event-actions">
+                            <button class="btn btn-danger" onclick="deleteEvent('${event._id}')">🗑️ Delete</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function escapeHtml(unsafe) {
+            if (!unsafe) return '';
+            return unsafe.replace(/[&<>"']/g, m => {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                if (m === '"') return '&quot;';
+                return '&#039;';
+            });
+        }
+
+        function addEvent() {
+            const title = document.getElementById('eventTitle').value.trim();
+            const dateTime = document.getElementById('eventDateTime').value; // format: "YYYY-MM-DDTHH:MM"
+            if (!title || !dateTime) {
+                showMessage('Please fill in both fields.', 'error');
+                return;
+            }
+
+            // Convert to the stored format "YYYY-MM-DD HH:MM:SS"
+            const formattedDateTime = dateTime.replace('T', ' ') + ':00';
+
+            // Create a new event object with a unique ID
+            const newEvent = {
+                _id: Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+                title: title,
+                target_date: formattedDateTime
+            };
+
+            events.push(newEvent);
+            saveEvents();               // persist to localStorage
+            renderEvents();             // update display
+
+            // Clear inputs
+            document.getElementById('eventTitle').value = '';
+            document.getElementById('eventDateTime').value = '';
+
+            showMessage('✅ Event added!', 'success');
+        }
+
+        function deleteEvent(eventId) {
+            if (!confirm('Delete this event?')) return;
+
+            events = events.filter(e => e._id !== eventId);
+            saveEvents();               // persist the change
+            renderEvents();             // update display
+            showMessage('🗑️ Event deleted', 'success');
+        }
+
+        function showMessage(text, type) {
+            const msgDiv = document.getElementById('message');
+            msgDiv.textContent = text;
+            msgDiv.className = `message ${type}`;
+            msgDiv.style.display = 'block';
+            if (type === 'success') {
+                setTimeout(() => msgDiv.style.display = 'none', 3000);
+            }
+        }
+
+        function startCountdownUpdater() {
+            if (updateInterval) clearInterval(updateInterval);
+            updateInterval = setInterval(() => renderEvents(), 1000);
+        }
+
+        // Initial load
+        loadEvents();
+        startCountdownUpdater();
+        window.addEventListener('beforeunload', () => clearInterval(updateInterval));
+    </script>
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tests - Study Scheduler</title>
+<link rel="stylesheet" href="style.css">
+<style>
+/* Add any other element styles you need */
+  .quiz-card {
+    max-width: 600px;
+    margin: 2rem auto;
+    padding: 1.5rem;
+    background: #3b82f6;
+    color: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    transition: transform 0.2s, opacity 0.3s;
+  }
+  .quiz-card:hover { transform: scale(1.02); }
+  .quiz-question { font-size: 1.1rem; margin-bottom: 1rem; }
+  .options label {
+    display: block;
+    margin: 0.5rem 0;
+    cursor: pointer;
+    padding: 0.5rem;
+    background: rgba(255,255,255,0.1);
+    border-radius: 6px;
+    transition: background 0.2s;
+  }
+  .options label:hover { background: rgba(255,255,255,0.2); }
+
+  .progress-bar { width: 100%; height: 12px; background: #e5e7eb; border-radius: 6px; margin-bottom: 1rem; }
+  .progress-bar-inner { height: 12px; background: #10b981; border-radius: 6px; width: 0%; transition: width 0.3s; }
+
+  #next-btn {
+    display: block;
+    margin: 1rem auto;
+    padding: 0.8rem 2rem;
+    font-size: 1rem;
+    border: none;
+    border-radius: 12px;
+    background: #10b981;
+    color: white;
+    cursor: pointer;
+    transition: transform 0.2s, background 0.2s;
+    opacity: 0.8;
+  }
+  #next-btn:hover { transform: scale(1.05); background: #059669; opacity:1; }
+  #next-btn:disabled { background: #6ee7b7; cursor: not-allowed; }
+
+  #score-display {
+    text-align:center; 
+    font-size:1.2rem; 
+    margin-top: 1rem;
+  }
+
+  /* Confetti container */
+  #confetti { position: fixed; top: 0; left:0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; }
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <button onclick="window.location.href='index.html'">🏠 Dashboard</button>
+  <button onclick="window.location.href='journal.html'">📔 Journal</button>
+  <button onclick="window.location.href='timetable.html'">🗓 Timetable</button>
+  <button onclick="window.location.href='reminders.html'">⏰ Reminders</button>
+  <button onclick="window.location.href='reports.html'">📊 Reports</button>
+  <button onclick="window.location.href='tests.html'">⏳ Tests</button>
+  <button onclick="window.location.href='quotes.html'">💬 Quotes</button>
+  <button id="theme-toggle" style="margin-left:auto;">🌙</button>
+</nav>
+
+<main>
+  <h1>📝 Quiz</h1>
+  <div class="progress-bar"><div class="progress-bar-inner" id="progress"></div></div>
+  <div id="quiz-container"></div>
+  <button id="next-btn" onclick="nextQuestion()" disabled>Next ➡️</button>
+  <p id="score-display"></p>
+</main>
+
+<div id="confetti"></div>
+
+<script>
+// Subjects & Questions
+const timetable = {
+  normalDays: ['Math','Science','English','Coding'],
+  examDays: ['Math','Science','English','Coding','History']
+};
+
+const questionBank = {
+  Math: [{q:"5+7=?", options:["10","11","12","13"], answer:"12"}],
+  Science: [{q:"Water formula?", options:["H2O","CO2","NaCl","O2"], answer:"H2O"}],
+  English: [{q:"Synonym of 'Happy'?", options:["Sad","Joyful","Angry","Tired"], answer:"Joyful"}],
+  Coding: [{q:"Which language is for web?", options:["Python","HTML","JavaScript","C++"], answer:"JavaScript"}],
+  History: [{q:"Who discovered America?", options:["Columbus","Newton","Einstein","Tesla"], answer:"Columbus"}]
+};
+
+let quizQuestions = [];
+function generateQuiz(isExamDay=false){
+  const subjects = isExamDay ? timetable.examDays : timetable.normalDays;
+  quizQuestions = subjects.map(sub=>{
+    const qBank = questionBank[sub];
+    const randomIndex = Math.floor(Math.random()*qBank.length);
+    return {...qBank[randomIndex], subject: sub};
+  });
+}
+
+let currentIndex = 0;
+let score = 0;
+
+function renderQuestion(){
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.disabled = true;
+
+  if(currentIndex >= quizQuestions.length){
+    document.getElementById('quiz-container').innerHTML = `<h2>✅ Quiz Completed!</h2>`;
+    nextBtn.style.display = 'none';
+    document.getElementById('score-display').innerHTML = `Your Score: ${score}/${quizQuestions.length}<br>Predicted Next Score: ${Math.min(score+1, quizQuestions.length)}`;
+    startConfetti();
+    return;
+  }
+
+  const q = quizQuestions[currentIndex];
+  const container = document.getElementById('quiz-container');
+  container.innerHTML = `
+    <div class="quiz-card">
+      <p class="quiz-question">(${q.subject}) ${q.q}</p>
+      <div class="options">
+        ${q.options.map(opt=>`
+          <label>
+            <input type="radio" name="answer" value="${opt}"> ${opt}
+          </label>
+        `).join('')}
+      </div>
+    </div>
+  `;
+
+  document.querySelectorAll('input[name="answer"]').forEach(input=>{
+    input.addEventListener('change', ()=> nextBtn.disabled=false);
+  });
+
+  const progressPercent = ((currentIndex)/quizQuestions.length)*100;
+  document.getElementById('progress').style.width = `${progressPercent}%`;
+}
+
+function nextQuestion(){
+  const selected = document.querySelector('input[name="answer"]:checked');
+  if(selected){
+    if(selected.value === quizQuestions[currentIndex].answer) score++;
+    currentIndex++;
+    renderQuestion();
+  } else alert("Select an answer first!");
+}
+
+// Simple confetti animation
+function startConfetti(){
+  const confettiContainer = document.getElementById('confetti');
+  for(let i=0;i<100;i++){
+    const confetto = document.createElement('div');
+    confetto.style.position='absolute';
+    confetto.style.width='8px'; confetto.style.height='8px';
+    confetto.style.backgroundColor=`hsl(${Math.random()*360},100%,50%)`;
+    confetto.style.left=Math.random()*window.innerWidth+'px';
+    confetto.style.top='-10px';
+    confetto.style.opacity=Math.random()+0.5;
+    confetto.style.transform=`rotate(${Math.random()*360}deg)`;
+    confettiContainer.appendChild(confetto);
+    animateConfetto(confetto);
+  }
+  setTimeout(()=>{ confettiContainer.innerHTML=''; },5000);
+}
+
+function animateConfetto(el){
+  let top = -10;
+  const speed = Math.random()*3 + 2;
+  function fall(){
+    top += speed;
+    el.style.top = top+'px';
+    if(top<window.innerHeight) requestAnimationFrame(fall);
+  }
+  fall();
+}
+
+// Initialize quiz
+window.addEventListener('load', ()=>{
+  generateQuiz(false); // false = normal day
+  renderQuestion();
+});
+const bellSound = new Audio("https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg");
+
+// Function to check reminders
+function checkReminders() {
+    fetch("http://localhost:5000/api/reminder")
+    .then(res => res.json())
+    .then(data => {
+        const now = new Date();
+        data.forEach(reminder => {
+            const reminderTime = new Date(reminder.date + " " + reminder.time);
+            if (
+                now.getFullYear() === reminderTime.getFullYear() &&
+                now.getMonth() === reminderTime.getMonth() &&
+                now.getDate() === reminderTime.getDate() &&
+                now.getHours() === reminderTime.getHours() &&
+                now.getMinutes() === reminderTime.getMinutes()
+            ) {
+                bellSound.play(); // Play alert sound
+                alert(`⏰ Reminder: ${reminder.title} at ${reminder.time}`);
+            }
+        });
+    })
+    .catch(err => console.log("Reminder fetch error:", err));
+}
+
+// Check every minute
+setInterval(checkReminders, 60000);
+
+// Optional: Check immediately on page load
+checkReminders();
+</script>
+</body>
+</html>

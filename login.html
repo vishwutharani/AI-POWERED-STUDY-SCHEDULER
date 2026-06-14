@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Study Scheduler - Home</title>
+  <!-- Google Fonts & Font Awesome -->
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: linear-gradient(135deg, #3b82f6 0%, #1e3a8a 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    header {
+      text-align: center;
+      margin: 30px 0;
+    }
+    header h1 {
+      color: white;
+      font-size: 2.5rem;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    }
+    .home-main {
+      max-width: 900px;
+      width: 100%;
+    }
+    .card {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+      padding: 30px;
+      margin-bottom: 30px;
+    }
+    .intro-card h2, .features-card h2 {
+      color: #1e3a8a;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .intro-card p {
+      color: #333;
+      line-height: 1.6;
+      font-size: 1.1rem;
+    }
+    .features-card ul {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 15px;
+    }
+    .features-card li {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 12px;
+      color: #333;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+      transition: transform 0.2s;
+    }
+    .features-card li:hover {
+      transform: translateY(-3px);
+    }
+    .login-section {
+      text-align: center;
+      margin: 20px 0;
+    }
+    .auth-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 12px 30px;
+      border: none;
+      border-radius: 50px;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    .btn-primary {
+      background: white;
+      color: #1e3a8a;
+    }
+    .btn-primary:hover {
+      background: #f0f0f0;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+    }
+    .btn-secondary {
+      background: rgba(255,255,255,0.2);
+      color: white;
+      border: 1px solid white;
+    }
+    .btn-secondary:hover {
+      background: rgba(255,255,255,0.3);
+      transform: translateY(-2px);
+    }
+    .form-card {
+      max-width: 350px;
+      margin: 20px auto;
+      background: white;
+      border-radius: 16px;
+      padding: 25px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      display: none;
+    }
+    .form-card h3 {
+      color: #1e3a8a;
+      margin-bottom: 15px;
+    }
+    .form-card input {
+      width: 100%;
+      padding: 12px 15px;
+      margin: 10px 0;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.3s;
+    }
+    .form-card input:focus {
+      outline: none;
+      border-color: #3b82f6;
+    }
+    .form-card button {
+      width: 100%;
+      padding: 12px;
+      background: #3b82f6;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .form-card button:hover {
+      background: #2563eb;
+    }
+    .form-message {
+      margin-top: 10px;
+      color: red;
+      font-size: 0.9rem;
+    }
+    .user-info {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      margin: 20px 0;
+      color: white;
+      font-size: 1.1rem;
+      display: none;
+    }
+    #logout-btn {
+      background: #f56565;
+      color: white;
+      border: none;
+      padding: 8px 20px;
+      border-radius: 50px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: background 0.3s;
+    }
+    #logout-btn:hover {
+      background: #e53e3e;
+    }
+    .dashboard-btn-container {
+      text-align: center;
+      margin: 30px 0;
+    }
+    #enter-dashboard {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #1e3a8a;
+      border: none;
+      padding: 18px 50px;
+      font-size: 1.5rem;
+      font-weight: 700;
+      border-radius: 60px;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    #enter-dashboard:hover:not(:disabled) {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+    }
+    #enter-dashboard:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      background: #ccc;
+      color: #666;
+      box-shadow: none;
+    }
+    @media (max-width: 600px) {
+      header h1 { font-size: 1.8rem; }
+      .features-card ul { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1><i class="fas fa-robot"></i> AI Study Scheduler <i class="fas fa-book-open"></i></h1>
+</header>
+
+<main class="home-main">
+  <section class="intro-card card">
+    <h2><i class="fas fa-info-circle" style="color:#3b82f6;"></i> About This Project</h2>
+    <p>
+      AI Study Scheduler is your <strong>personal study assistant</strong>!  
+      Organize your day, track progress, and get inspired with <strong>quotes</strong> — all in one place.
+    </p>
+  </section>
+
+  <section class="features-card card">
+    <h2><i class="fas fa-star" style="color:#3b82f6;"></i> Features 🌟</h2>
+    <ul>
+      <li>📝 <strong>Journal:</strong> Write and track your study notes easily.</li>
+      <li>📅 <strong>Timetable:</strong> Normal & Exam schedules with toggle.</li>
+      <li>⏰ <strong>Reminders:</strong> Never miss your tasks or breaks.</li>
+      <li>📌 <strong>Scheduler:</strong> Plan your study sessions dynamically.</li>
+      <li>🧪 <strong>Tests:</strong> Keep track of upcoming exams.</li>
+      <li>💡 <strong>Quotes:</strong> Motivational quotes slide down every 10 mins.</li>
+      <li>🌙 <strong>Dark/Light Mode:</strong> Switch between themes for comfort.</li>
+      <li>📊 <strong>Progress Bars:</strong> Track your daily study goals visually.</li>
+      <li>✨ <strong>Animations & Floating Shapes:</strong> Modern UI with smooth transitions.</li>
+    </ul>
+  </section>
+
+  <!-- Authentication Section -->
+  <div class="login-section">
+    <div class="auth-buttons">
+      <button id="login-toggle" class="btn btn-primary"><i class="fas fa-sign-in-alt"></i> Login</button>
+      <button id="show-register" class="btn btn-secondary"><i class="fas fa-user-plus"></i> Register</button>
+    </div>
+
+    <!-- Login Form -->
+    <div id="login-form" class="form-card">
+      <h3><i class="fas fa-lock"></i> Login</h3>
+      <input type="email" id="login-email" placeholder="Email" value="admin@example.com">
+      <input type="password" id="login-password" placeholder="Password" value="password">
+      <button id="login-btn"><i class="fas fa-arrow-right"></i> Log In</button>
+      <div id="login-message" class="form-message"></div>
+    </div>
+
+    <!-- Register Form -->
+    <div id="register-form" class="form-card">
+      <h3><i class="fas fa-user-plus"></i> Register</h3>
+      <input type="text" id="reg-name" placeholder="Full Name">
+      <input type="email" id="reg-email" placeholder="Email">
+      <input type="password" id="reg-password" placeholder="Password">
+      <button id="register-btn"><i class="fas fa-check"></i> Create Account</button>
+      <div id="register-message" class="form-message"></div>
+    </div>
+
+    <!-- Logged-in user info -->
+    <div id="user-info" class="user-info">
+      <span>Logged in as <span id="logged-user"></span></span>
+      <button id="logout-btn">Logout</button>
+    </div>
+  </div>
+
+  <!-- Dashboard Button (disabled until login) -->
+  <div class="dashboard-btn-container">
+    <button id="enter-dashboard" class="enter-btn" disabled>
+      <i class="fas fa-lock"></i> Login to Access Dashboard
+    </button>
+  </div>
+</main>
+
+<script>
+  (function() {
+    // ==================== Frontend-only Authentication ====================
+    // Keys for localStorage
+    const USERS_KEY = 'studyScheduler_users';
+    const CURRENT_USER_KEY = 'studyScheduler_currentUser';
+
+    // DOM elements
+    const loginToggle = document.getElementById('login-toggle');
+    const showRegister = document.getElementById('show-register');
+    const loginForm = document.getElementById('login-form');
+    const registerForm = document.getElementById('register-form');
+    const loginEmail = document.getElementById('login-email');
+    const loginPassword = document.getElementById('login-password');
+    const loginBtn = document.getElementById('login-btn');
+    const loginMessage = document.getElementById('login-message');
+    const regName = document.getElementById('reg-name');
+    const regEmail = document.getElementById('reg-email');
+    const regPassword = document.getElementById('reg-password');
+    const registerBtn = document.getElementById('register-btn');
+    const registerMessage = document.getElementById('register-message');
+    const userInfoDiv = document.getElementById('user-info');
+    const loggedUserSpan = document.getElementById('logged-user');
+    const logoutBtn = document.getElementById('logout-btn');
+    const dashboardBtn = document.getElementById('enter-dashboard');
+
+    // Helper: initialize users array if not exists
+    function getUsers() {
+      const users = localStorage.getItem(USERS_KEY);
+      return users ? JSON.parse(users) : [];
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    }
+
+    // Get current logged in user (returns null if none)
+    function getCurrentUser() {
+      const user = localStorage.getItem(CURRENT_USER_KEY);
+      return user ? JSON.parse(user) : null;
+    }
+
+    function setCurrentUser(user) {
+      if (user) {
+        localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(user));
+      } else {
+        localStorage.removeItem(CURRENT_USER_KEY);
+      }
+    }
+
+    // Update UI based on login state
+    function updateUI() {
+      const user = getCurrentUser();
+      if (user) {
+        // Logged in
+        dashboardBtn.disabled = false;
+        dashboardBtn.innerHTML = '<i class="fas fa-rocket"></i> Go to Dashboard';
+        loginToggle.style.display = 'none';
+        showRegister.style.display = 'none';
+        loginForm.style.display = 'none';
+        registerForm.style.display = 'none';
+        userInfoDiv.style.display = 'flex';
+        loggedUserSpan.textContent = user.name || user.email;
+      } else {
+        // Not logged in
+        dashboardBtn.disabled = true;
+        dashboardBtn.innerHTML = '<i class="fas fa-lock"></i> Login to Access Dashboard';
+        loginToggle.style.display = 'inline-flex';
+        showRegister.style.display = 'inline-flex';
+        loginForm.style.display = 'none';
+        registerForm.style.display = 'none';
+        userInfoDiv.style.display = 'none';
+      }
+    }
+
+    // Clear all form messages
+    function clearMessages() {
+      loginMessage.textContent = '';
+      loginMessage.style.color = 'red';
+      registerMessage.textContent = '';
+      registerMessage.style.color = 'red';
+    }
+
+    // Toggle forms visibility
+    loginToggle.addEventListener('click', () => {
+      clearMessages();
+      loginForm.style.display = loginForm.style.display === 'block' ? 'none' : 'block';
+      registerForm.style.display = 'none';
+    });
+
+    showRegister.addEventListener('click', () => {
+      clearMessages();
+      registerForm.style.display = registerForm.style.display === 'block' ? 'none' : 'block';
+      loginForm.style.display = 'none';
+    });
+
+    // Login handler
+    loginBtn.addEventListener('click', () => {
+      const email = loginEmail.value.trim();
+      const password = loginPassword.value.trim();
+
+      if (!email || !password) {
+        loginMessage.textContent = 'Email and password required';
+        return;
+      }
+
+      const users = getUsers();
+      const user = users.find(u => u.email === email && u.password === password);
+
+      if (user) {
+        // Remove password from stored user info (optional)
+        const { password, ...safeUser } = user;
+        setCurrentUser(safeUser);
+        updateUI();
+        loginMessage.textContent = ''; // clear any message
+      } else {
+        loginMessage.textContent = 'Invalid email or password';
+      }
+    });
+
+    // Register handler
+    registerBtn.addEventListener('click', () => {
+      const name = regName.value.trim();
+      const email = regEmail.value.trim();
+      const password = regPassword.value.trim();
+
+      if (!name || !email || !password) {
+        registerMessage.textContent = 'All fields are required';
+        return;
+      }
+
+      const users = getUsers();
+      // Check if email already exists
+      if (users.some(u => u.email === email)) {
+        registerMessage.textContent = 'Email already registered';
+        return;
+      }
+
+      // Create new user
+      const newUser = { name, email, password };
+      users.push(newUser);
+      saveUsers(users);
+
+      // Auto-login after registration
+      const { password: pwd, ...safeUser } = newUser; // remove password from stored session
+      setCurrentUser(safeUser);
+      updateUI();
+
+      // Clear form fields
+      regName.value = '';
+      regEmail.value = '';
+      regPassword.value = '';
+      registerMessage.textContent = ''; // clear message
+    });
+
+    // Logout handler
+    logoutBtn.addEventListener('click', () => {
+      setCurrentUser(null);
+      updateUI();
+    });
+
+    // Dashboard button navigation (only works if logged in, but button is disabled otherwise)
+    dashboardBtn.addEventListener('click', () => {
+      if (getCurrentUser()) {
+        window.location.href = 'index.html';
+      }
+    });
+
+    // Optional: prefill demo accounts for testing (you can remove these lines)
+    (function seedDemoUser() {
+      const users = getUsers();
+      if (!users.some(u => u.email === 'admin@example.com')) {
+        users.push({ name: 'Admin', email: 'admin@example.com', password: 'password' });
+        saveUsers(users);
+      }
+    })();
+
+    // Initialize UI on page load
+    updateUI();
+
+    // ==================== (Optional) Reminder code – commented out to avoid backend errors ====================
+    // If you still want reminders, you'll need a backend. For now, we disable it.
+    /*
+    const bellSound = new Audio("https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg");
+    function checkReminders() {
+      fetch("http://localhost:5000/api/reminder")
+        .then(res => res.json())
+        .then(data => {
+          const now = new Date();
+          data.forEach(reminder => {
+            const reminderTime = new Date(reminder.date + " " + reminder.time);
+            if (
+              now.getFullYear() === reminderTime.getFullYear() &&
+              now.getMonth() === reminderTime.getMonth() &&
+              now.getDate() === reminderTime.getDate() &&
+              now.getHours() === reminderTime.getHours() &&
+              now.getMinutes() === reminderTime.getMinutes()
+            ) {
+              bellSound.play();
+              alert(`⏰ Reminder: ${reminder.title} at ${reminder.time}`);
+            }
+          });
+        })
+        .catch(err => console.log("Reminder fetch error:", err));
+    }
+    setInterval(checkReminders, 60000);
+    checkReminders();
+    */
+  })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>🗓️ Timetable</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Add any other element styles you need */
+body {
+    font-family: 'Roboto', sans-serif;
+    background: #f0f4f8;
+    margin: 0;
+    padding: 20px;
+}
+h1, h2 {
+    text-align: center;
+    color: #1E90FF;
+}
+h2 { margin-top: 40px; }
+#addSlotForm { text-align: center; margin-bottom: 20px; }
+#addSlotForm input, #addSlotForm select, #addSlotForm button {
+    margin: 5px; padding: 6px 10px; border-radius: 5px; border: 1px solid #ccc;
+}
+#addSlotForm button {
+    background-color: #1E90FF; color: white; border: none; cursor: pointer; transition: 0.2s;
+}
+#addSlotForm button:hover { background-color: #0f70d1; }
+table {
+    width: 100%; border-collapse: collapse; margin-top: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    border-radius: 10px; overflow: hidden; animation: fadeIn 0.5s ease-in;
+}
+th, td { padding: 12px 15px; text-align: center; }
+th { background-color: #1E90FF; color: white; font-weight: 700; }
+td { background-color: #ffffff; transition: background-color 0.3s, transform 0.2s; }
+tr:hover td { background-color: #E3F2FD; transform: scale(1.02); }
+button.edit { background-color: #FFB74D; border: none; padding: 6px 12px; border-radius: 5px; color: white; cursor: pointer; transition: transform 0.2s, background-color 0.2s; }
+button.edit:hover { background-color: #FFA726; transform: scale(1.1); }
+button.delete { background-color: #F44336; border: none; padding: 6px 12px; border-radius: 5px; color: white; cursor: pointer; transition: transform 0.2s, background-color 0.2s; }
+button.delete:hover { background-color: #E53935; transform: scale(1.1); }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+<h1>🗓️ AI Study Scheduler Timetable</h1>
+
+<h2>➕ Add Slot</h2>
+<form id="addSlotForm">
+    <select name="mode" id="slotMode">
+        <option value="normal">Normal</option>
+        <option value="exam">Exam</option>
+    </select>
+    <input type="text" name="day" placeholder="Day (Monday)" required>
+    <input type="text" name="subject" placeholder="Subject" required>
+    <input type="date" name="date" required>
+    <input type="time" name="time" required>
+    <button type="submit">Add Slot +</button>
+</form>
+
+<h2>📖 Normal Schedule</h2>
+<table id="normalTable">
+    <thead>
+        <tr><th>Day</th><th>Subject</th><th>Date</th><th>Time</th><th>Actions</th></tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<h2>📝 Exam Schedule</h2>
+<table id="examTable">
+    <thead>
+        <tr><th>Day</th><th>Subject</th><th>Date</th><th>Time</th><th>Actions</th></tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<script>
+let normalSlots = [];
+let examSlots = [];
+
+// Fetch slots from backend
+async function fetchSlots() {
+    const res = await fetch("http://localhost:5000/api/timetable/");
+    const data = await res.json();
+    normalSlots = data.filter(s => s.mode === "normal");
+    examSlots = data.filter(s => s.mode === "exam");
+    populateTable("normalTable", normalSlots);
+    populateTable("examTable", examSlots);
+}
+
+// Populate table with edit/delete
+function populateTable(tableId, slots){
+    const tbody = document.getElementById(tableId).querySelector("tbody");
+    tbody.innerHTML = "";
+    slots.forEach(slot => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>${slot.day}</td>
+            <td>${slot.subject}</td>
+            <td>${slot.date}</td>
+            <td>${slot.time}</td>
+            <td>
+                <button class="edit">Edit</button>
+                <button class="delete">Delete</button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+
+        // Delete
+        tr.querySelector(".delete").addEventListener("click", () => {
+            fetch("http://localhost:5000/api/timetable/", {
+                method: "DELETE",
+                headers: {"Content-Type":"application/json"},
+                body: JSON.stringify({_id: slot._id})
+            }).then(()=> fetchSlots());
+        });
+
+        // Edit
+        tr.querySelector(".edit").addEventListener("click", () => {
+            const newDay = prompt("Edit Day:", slot.day);
+            const newSubject = prompt("Edit Subject:", slot.subject);
+            const newDate = prompt("Edit Date:", slot.date);
+            const newTime = prompt("Edit Time:", slot.time);
+            if(newDay && newSubject && newDate && newTime){
+                fetch("http://localhost:5000/api/timetable/", {
+                    method: "PUT",
+                    headers: {"Content-Type":"application/json"},
+                    body: JSON.stringify({
+                        original_subject: slot.subject,
+                        original_date: slot.date,
+                        day: newDay,
+                        subject: newSubject,
+                        date: newDate,
+                        time: newTime,
+                        mode: slot.mode
+                    })
+                }).then(()=> fetchSlots());
+            }
+        });
+    });
+}
+
+// Add slot form
+document.getElementById("addSlotForm").addEventListener("submit", async function(e){
+    e.preventDefault();
+    const form = e.target;
+    const slot = {
+        day: form.day.value,
+        subject: form.subject.value,
+        date: form.date.value,
+        time: form.time.value,
+        mode: form.mode.value
+    };
+    await fetch("http://localhost:5000/api/timetable/", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify(slot)
+    });
+    form.reset();
+    fetchSlots();
+});
+
+// Initial fetch
+fetchSlots();
+</script>
+
+</body>
+</html>

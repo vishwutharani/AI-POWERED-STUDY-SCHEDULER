@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>🕒 Reminders</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+/* Add any other element styles you need */
+body {
+    font-family: 'Roboto', sans-serif;
+    background: #f0f4f8;
+    margin: 0;
+    padding: 20px;
+}
+
+/* Heading */
+h1 {
+    text-align: center;
+    color: #1E90FF;
+    margin-top: 0;
+}
+
+/* Add Button */
+#addReminderBtn {
+    display: block;
+    margin: 20px auto;
+    background-color: #1E90FF;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: transform 0.2s, background-color 0.2s;
+}
+
+#addReminderBtn:hover {
+    background-color: #0d6efd;
+    transform: scale(1.05);
+}
+
+/* Table */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    border-radius: 10px;
+    overflow: hidden;
+    animation: fadeIn 0.5s ease-in;
+}
+
+th, td {
+    padding: 12px 15px;
+    text-align: center;
+}
+
+th {
+    background-color: #1E90FF;
+    color: white;
+    font-weight: 700;
+}
+
+td {
+    background-color: #ffffff;
+    transition: background-color 0.3s, transform 0.2s;
+}
+
+tr:hover td {
+    background-color: #E3F2FD;
+    transform: scale(1.02);
+}
+
+/* Buttons */
+button.edit {
+    background-color: #0d6efd; /* blue */
+    border: none;
+    padding: 6px 12px;
+    border-radius: 5px;
+    color: white;
+    cursor: pointer;
+    margin-right: 5px;
+    transition: transform 0.2s, background-color 0.2s;
+}
+
+button.edit:hover {
+    background-color: #1a73e8;
+    transform: scale(1.1);
+}
+
+button.delete {
+    background-color: #17a2b8; /* teal */
+    border: none;
+    padding: 6px 12px;
+    border-radius: 5px;
+    color: white;
+    cursor: pointer;
+    transition: transform 0.2s, background-color 0.2s;
+}
+
+button.delete:hover {
+    background-color: #138496;
+    transform: scale(1.1);
+}
+
+/* Modal */
+.modal {
+    display: none; 
+    position: fixed; 
+    z-index: 999; 
+    padding-top: 100px; 
+    left: 0;
+    top: 0;
+    width: 100%; 
+    height: 100%; 
+    overflow: auto; 
+    background-color: rgba(0,0,0,0.4); 
+}
+
+.modal-content {
+    background-color: #fefefe;
+    margin: auto;
+    padding: 30px;
+    border: 1px solid #888;
+    width: 400px;
+    border-radius: 10px;
+    animation: slideIn 0.3s ease;
+}
+
+.close {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.close:hover {
+    color: #000;
+}
+
+/* Form */
+input[type=text], input[type=date], input[type=time] {
+    width: 100%;
+    padding: 10px 12px;
+    margin: 8px 0;
+    display: inline-block;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+
+/* Stylish Back to Home button - Solid Blue */
+#backHomeBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: #1E90FF;  /* solid blue */
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 50px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(30, 144, 255, 0.4);
+    transition: transform 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+    margin-bottom: 20px;
+    text-decoration: none;
+}
+
+#backHomeBtn:hover {
+    background-color: #0d6efd;  /* darker blue on hover */
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(30, 144, 255, 0.6);
+}
+
+#backHomeBtn:active {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 15px rgba(30, 144, 255, 0.5);
+}
+
+/* Submit Button */
+#saveReminderBtn {
+    background-color: #1E90FF;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    width: 100%;
+    font-size: 16px;
+    margin-top: 10px;
+}
+
+#saveReminderBtn:hover {
+    background-color: #0d6efd;
+    transform: scale(1.03);
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px);}
+    to { opacity: 1; transform: translateY(0);}
+}
+
+@keyframes slideIn {
+    from { transform: translateY(-50px); opacity: 0;}
+    to { transform: translateY(0); opacity: 1;}
+}
+</style>
+</head>
+<body>
+
+<!-- Back to Home button (solid blue) -->
+<button id="backHomeBtn" onclick="window.location.href='index.html'">🏠 Home</button>
+
+<h1>🕒 Reminders</h1>
+
+<button id="addReminderBtn">+ Add Reminder</button>
+
+<table id="reminderTable">
+    <thead>
+        <tr>
+            <th>Title</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- Filled via JS -->
+    </tbody>
+</table>
+
+<!-- Modal -->
+<div id="reminderModal" class="modal">
+    <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2 id="modalTitle">Add Reminder</h2>
+        <input type="text" id="reminderTitle" placeholder="Title">
+        <input type="date" id="reminderDate">
+        <input type="time" id="reminderTime">
+        <button id="saveReminderBtn">Save</button>
+    </div>
+</div>
+
+<script>
+const baseURL = "http://localhost:5000/api/reminder"; // matches backend
+
+let editId = null;
+
+// Modal
+const modal = document.getElementById("reminderModal");
+const addBtn = document.getElementById("addReminderBtn");
+const closeBtn = document.querySelector(".close");
+const modalTitle = document.getElementById("modalTitle");
+
+addBtn.onclick = () => {
+    modal.style.display = "block";
+    modalTitle.innerText = "Add Reminder";
+    editId = null;
+    document.getElementById("reminderTitle").value = "";
+    document.getElementById("reminderDate").value = "";
+    document.getElementById("reminderTime").value = "";
+}
+
+closeBtn.onclick = () => { modal.style.display = "none"; }
+
+window.onclick = e => { if(e.target==modal) modal.style.display="none"; }
+
+// Fetch and display reminders
+async function loadReminders(){
+    const res = await fetch(baseURL);
+    const data = await res.json();
+    const tbody = document.querySelector("#reminderTable tbody");
+    tbody.innerHTML = "";
+    data.forEach(r=>{
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>${r.title}</td>
+            <td>${r.date}</td>
+            <td>${r.time}</td>
+            <td>
+                <button class="edit" onclick='editReminder("${r._id}","${r.title}","${r.date}","${r.time}")'>Edit</button>
+                <button class="delete" onclick='deleteReminder("${r._id}")'>Delete</button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+// Add or Update reminder
+document.getElementById("saveReminderBtn").onclick = async ()=>{
+    const title = document.getElementById("reminderTitle").value;
+    const date = document.getElementById("reminderDate").value;
+    const time = document.getElementById("reminderTime").value;
+
+    if(!title || !date || !time) { alert("All fields required!"); return; }
+
+    if(editId){
+        await fetch(`${baseURL}/${editId}`, {
+            method:"PUT",
+            headers:{"Content-Type":"application/json"},
+            body: JSON.stringify({title,date,time})
+        });
+    } else {
+        await fetch(baseURL, {
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body: JSON.stringify({title,date,time})
+        });
+    }
+
+    modal.style.display = "none";
+    loadReminders();
+}
+
+// Edit
+function editReminder(id,title,date,time){
+    modal.style.display="block";
+    modalTitle.innerText = "Edit Reminder";
+    editId = id;
+    document.getElementById("reminderTitle").value = title;
+    document.getElementById("reminderDate").value = date;
+    document.getElementById("reminderTime").value = time;
+}
+
+// Delete
+async function deleteReminder(id){
+    if(confirm("Delete this reminder?")){
+        await fetch(`${baseURL}/${id}`, {method:"DELETE"});
+        loadReminders();
+    }
+}
+
+// Initial load
+loadReminders();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔬 Scientific Calculator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #3b82f6 0%, #1e3a8a 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .calculator-container {
+            max-width: 600px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+            padding: 30px;
+        }
+        h1 {
+            color: #1e3a8a;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        h1 i {
+            color: #3b82f6;
+            font-size: 2rem;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 20px;
+            font-weight: 300;
+            border-left: 4px solid #3b82f6;
+            padding-left: 15px;
+        }
+        .display {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: right;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #333;
+            border: 2px solid #e0e0e0;
+            min-height: 80px;
+            word-wrap: break-word;
+        }
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+        .btn {
+            padding: 15px 5px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #f0f0f0;
+            color: #333;
+            font-weight: 500;
+        }
+        .btn:hover {
+            background: #e0e0e0;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .btn:active {
+            transform: translateY(0);
+        }
+        .btn.operator {
+            background: #3b82f6;
+            color: white;
+        }
+        .btn.operator:hover {
+            background: #2563eb;
+        }
+        .btn.equals {
+            background: #3b82f6;
+            color: white;
+            grid-column: span 2;
+        }
+        .btn.equals:hover {
+            background: #2563eb;
+        }
+        .btn.clear {
+            background: #f56565;
+            color: white;
+        }
+        .btn.clear:hover {
+            background: #e53e3e;
+        }
+        .btn.backspace {
+            background: #ed8936;
+            color: white;
+        }
+        .btn.backspace:hover {
+            background: #dd6b20;
+        }
+        .btn.function {
+            background: #8b5cf6; /* purple for scientific functions */
+            color: white;
+        }
+        .btn.function:hover {
+            background: #7c3aed;
+        }
+        .btn.zero {
+            grid-column: span 2;
+        }
+        .btn.pi-e {
+            background: #60a5fa; /* lighter blue for constants */
+            color: white;
+        }
+        .back-home {
+            margin-top: 20px;
+            text-align: right;
+        }
+        .back-home a {
+            color: #3b82f6;
+            text-decoration: none;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .back-home a:hover {
+            text-decoration: underline;
+        }
+        @media (max-width: 500px) {
+            .btn { font-size: 1rem; padding: 12px 3px; }
+            .buttons-grid { gap: 5px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator-container">
+        <h1>
+            <i class="fas fa-flask"></i> <!-- scientific icon -->
+            Scientific Calculator
+        </h1>
+        <div class="subtitle">Advanced functions for complex calculations</div>
+
+        <div class="display" id="display">0</div>
+
+        <div class="buttons-grid">
+            <!-- Row 1: Basic scientific functions -->
+            <button class="btn function" onclick="applyFunction('sin')">sin</button>
+            <button class="btn function" onclick="applyFunction('cos')">cos</button>
+            <button class="btn function" onclick="applyFunction('tan')">tan</button>
+            <button class="btn function" onclick="applyFunction('log')">log</button>
+            <button class="btn function" onclick="applyFunction('ln')">ln</button>
+
+            <!-- Row 2: More functions -->
+            <button class="btn function" onclick="applyFunction('asin')">asin</button>
+            <button class="btn function" onclick="applyFunction('acos')">acos</button>
+            <button class="btn function" onclick="applyFunction('atan')">atan</button>
+            <button class="btn function" onclick="applyFunction('sqrt')">√</button>
+            <button class="btn function" onclick="applyFunction('pow')">x^y</button>
+
+            <!-- Row 3: Constants and parentheses -->
+            <button class="btn pi-e" onclick="appendConstant('pi')">π</button>
+            <button class="btn pi-e" onclick="appendConstant('e')">e</button>
+            <button class="btn function" onclick="appendOperator('(')">(</button>
+            <button class="btn function" onclick="appendOperator(')')">)</button>
+            <button class="btn clear" onclick="clearDisplay()">C</button>
+
+            <!-- Row 4: Numbers and operators (starting with 7 8 9 /) -->
+            <button class="btn" onclick="appendNumber('7')">7</button>
+            <button class="btn" onclick="appendNumber('8')">8</button>
+            <button class="btn" onclick="appendNumber('9')">9</button>
+            <button class="btn operator" onclick="appendOperator('/')">÷</button>
+            <button class="btn backspace" onclick="backspace()">⌫</button>
+
+            <!-- Row 5: 4 5 6 * -->
+            <button class="btn" onclick="appendNumber('4')">4</button>
+            <button class="btn" onclick="appendNumber('5')">5</button>
+            <button class="btn" onclick="appendNumber('6')">6</button>
+            <button class="btn operator" onclick="appendOperator('*')">×</button>
+            <button class="btn function" onclick="applyFunction('fact')">n!</button>
+
+            <!-- Row 6: 1 2 3 - -->
+            <button class="btn" onclick="appendNumber('1')">1</button>
+            <button class="btn" onclick="appendNumber('2')">2</button>
+            <button class="btn" onclick="appendNumber('3')">3</button>
+            <button class="btn operator" onclick="appendOperator('-')">−</button>
+            <button class="btn function" onclick="applyFunction('pow2')">x²</button>
+
+            <!-- Row 7: 0 . + = -->
+            <button class="btn zero" onclick="appendNumber('0')">0</button>
+            <button class="btn" onclick="appendDecimal()">.</button>
+            <button class="btn operator" onclick="appendOperator('+')">+</button>
+            <button class="btn equals" onclick="calculate()">=</button>
+            <button class="btn function" onclick="applyFunction('pow3')">x³</button>
+        </div>
+
+        <div class="back-home">
+            <a href="index.html"><i class="fas fa-home"></i> Back to Home</a>
+        </div>
+    </div>
+
+    <script>
+        let display = document.getElementById('display');
+        let currentInput = '0';
+        let lastResult = null;
+
+        function updateDisplay() {
+            display.textContent = currentInput;
+        }
+
+        function appendNumber(num) {
+            if (currentInput === '0' || currentInput === 'Error') {
+                currentInput = num;
+            } else {
+                currentInput += num;
+            }
+            updateDisplay();
+        }
+
+        function appendOperator(op) {
+            if (currentInput === 'Error') {
+                currentInput = '0';
+            }
+            const lastChar = currentInput[currentInput.length - 1];
+            if (['+', '-', '*', '/', '^'].includes(lastChar)) {
+                // Replace last operator
+                currentInput = currentInput.slice(0, -1) + op;
+            } else {
+                currentInput += op;
+            }
+            updateDisplay();
+        }
+
+        function appendDecimal() {
+            if (currentInput === 'Error') {
+                currentInput = '0.';
+                updateDisplay();
+                return;
+            }
+            const parts = currentInput.split(/[\+\-\*\/\^\(\)]/);
+            const lastPart = parts[parts.length - 1];
+            if (!lastPart.includes('.')) {
+                if (lastPart === '') {
+                    currentInput += '0.';
+                } else {
+                    currentInput += '.';
+                }
+            }
+            updateDisplay();
+        }
+
+        function clearDisplay() {
+            currentInput = '0';
+            updateDisplay();
+        }
+
+        function backspace() {
+            if (currentInput === 'Error' || currentInput.length === 1) {
+                currentInput = '0';
+            } else {
+                currentInput = currentInput.slice(0, -1);
+            }
+            updateDisplay();
+        }
+
+        // Constants
+        function appendConstant(constant) {
+            if (constant === 'pi') {
+                appendNumber(Math.PI.toString());
+            } else if (constant === 'e') {
+                appendNumber(Math.E.toString());
+            }
+        }
+
+        // Scientific functions applied to current value (or last number)
+        function applyFunction(func) {
+            if (currentInput === 'Error') {
+                currentInput = '0';
+            }
+            try {
+                // Try to evaluate the current input as a number
+                let value = parseFloat(evaluateExpression(currentInput));
+                if (isNaN(value)) {
+                    throw new Error('Invalid input');
+                }
+
+                let result;
+                switch (func) {
+                    case 'sin': result = Math.sin(value); break;
+                    case 'cos': result = Math.cos(value); break;
+                    case 'tan': result = Math.tan(value); break;
+                    case 'asin': result = Math.asin(value); break;
+                    case 'acos': result = Math.acos(value); break;
+                    case 'atan': result = Math.atan(value); break;
+                    case 'log': result = Math.log10(value); break;
+                    case 'ln': result = Math.log(value); break;
+                    case 'sqrt': result = Math.sqrt(value); break;
+                    case 'pow': 
+                        // For x^y, we need a second operand – we'll store base and wait for exponent
+                        // For simplicity, we'll just square if no exponent yet, or handle via expression?
+                        // Let's implement a pending power operation.
+                        pendingPowerBase = value;
+                        pendingOperation = 'pow';
+                        currentInput = value.toString();
+                        updateDisplay();
+                        return; // don't update yet
+                    case 'pow2': result = value * value; break;
+                    case 'pow3': result = value * value * value; break;
+                    case 'fact': result = factorial(value); break;
+                    default: return;
+                }
+                currentInput = result.toString();
+                updateDisplay();
+            } catch (e) {
+                currentInput = 'Error';
+                updateDisplay();
+            }
+        }
+
+        // Factorial function
+        function factorial(n) {
+            if (n < 0) return NaN;
+            if (n === 0 || n === 1) return 1;
+            if (n > 170) return Infinity; // prevent overflow
+            let result = 1;
+            for (let i = 2; i <= n; i++) {
+                result *= i;
+            }
+            return result;
+        }
+
+        // Simple expression evaluator (handles basic arithmetic)
+        function evaluateExpression(expr) {
+            expr = expr.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+            // Use Function to evaluate safely
+            try {
+                return new Function('return ' + expr)();
+            } catch {
+                return NaN;
+            }
+        }
+
+        // For x^y, we need to store state
+        let pendingPowerBase = null;
+        let pendingOperation = null;
+
+        function calculate() {
+            if (pendingOperation === 'pow' && pendingPowerBase !== null) {
+                // Expect exponent in currentInput
+                let exponent = parseFloat(currentInput);
+                if (!isNaN(exponent)) {
+                    let result = Math.pow(pendingPowerBase, exponent);
+                    currentInput = result.toString();
+                    pendingPowerBase = null;
+                    pendingOperation = null;
+                } else {
+                    currentInput = 'Error';
+                }
+            } else {
+                // Normal arithmetic calculation
+                try {
+                    let result = evaluateExpression(currentInput);
+                    if (isNaN(result) || !isFinite(result)) {
+                        throw new Error('Invalid result');
+                    }
+                    currentInput = String(result);
+                } catch (e) {
+                    currentInput = 'Error';
+                }
+            }
+            updateDisplay();
+        }
+
+        // Override appendOperator to handle parentheses nicely
+        // (appendOperator already handles, but we might want to auto-insert * before parentheses)
+        // We'll leave as is.
+
+        // Keyboard support (basic)
+        document.addEventListener('keydown', (e) => {
+            const key = e.key;
+            if (key >= '0' && key <= '9') appendNumber(key);
+            else if (key === '.') appendDecimal();
+            else if (key === '+' || key === '-' || key === '*' || key === '/') appendOperator(key);
+            else if (key === '(' || key === ')') appendOperator(key);
+            else if (key === 'Enter' || key === '=') calculate();
+            else if (key === 'Backspace') backspace();
+            else if (key === 'Escape') clearDisplay();
+            else if (key === 'c' || key === 'C') clearDisplay();
+        });
+    </script>
+</body>
+</html>
